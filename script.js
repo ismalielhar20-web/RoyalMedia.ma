@@ -1,8 +1,6 @@
-/* ==========================================================
-   script.js : kolchi f fichier wa7ed (panier + WhatsApp + formulaire)
-   A MODIFIER: ghir CONFIG li lta7t. L'prix kaynin f les pages
-   dyal les catégories (data-price / data-old f kol carte).
-   ========================================================== */
+VITE_SUPABASE_URL=https://jegnbuvfnfejbyuaxrta.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_R8euomvPCTbeKWy8WPuHOQ_SAC3nHIq
+
 
 var CONFIG = {
   whatsapp: "212779084860",        // 212 + ra9m bla 0
