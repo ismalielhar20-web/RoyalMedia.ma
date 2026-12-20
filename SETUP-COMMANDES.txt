@@ -1,0 +1,42 @@
+PAGE DES COMMANDES (gratuit, avec Supabase)
+============================================
+Chaque commande est enregistrée dans une base de données ET envoyée sur WhatsApp.
+Vous les voyez sur : votre-site.com/admin.html  (connexion email + mot de passe)
+
+ETAPE 1 : créer le projet
+  - supabase.com -> Sign up -> New project (plan Free). Choisissez un mot de passe pour la base.
+
+ETAPE 2 : créer la table
+  - Menu "SQL Editor" -> New query -> collez ce code (changez VOTRE_EMAIL) -> Run.
+
+create table public.orders (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  nom text not null,
+  telephone text not null,
+  ville text,
+  adresse text,
+  remarque text,
+  items jsonb not null,
+  total integer not null check (total >= 0),
+  status text not null default 'nouvelle'
+);
+alter table public.orders enable row level security;
+create policy "client peut commander" on public.orders for insert to anon with check (true);
+create policy "admin lit" on public.orders for select to authenticated
+  using (auth.jwt() ->> 'email' = 'VOTRE_EMAIL');
+create policy "admin modifie" on public.orders for update to authenticated
+  using (auth.jwt() ->> 'email' = 'VOTRE_EMAIL') with check (auth.jwt() ->> 'email' = 'VOTRE_EMAIL');
+create policy "admin supprime" on public.orders for delete to authenticated
+  using (auth.jwt() ->> 'email' = 'VOTRE_EMAIL');
+
+ETAPE 3 : créer VOTRE compte admin
+  - Authentication -> Users -> Add user -> Create new user (VOTRE_EMAIL + un mot de passe, cochez "Auto confirm").
+  - Authentication -> Sign In / Providers -> désactivez "Allow new users to sign up".
+
+ETAPE 4 : relier le site
+  - Project Settings -> API : copiez "Project URL" et la clé "anon" (ou "publishable").
+  - Ouvrez script.js, en haut, remplissez supabaseUrl et supabaseKey. Enregistrez, puis re-déposez le site sur Netlify.
+
+C'est fini : faites une commande test, puis ouvrez /admin.html.
+Remarque : cette clé "anon" est publique, c'est normal : elle ne permet que d'AJOUTER une commande.

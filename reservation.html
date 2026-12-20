@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Commander | RoyalMedia</title>
+<meta name="description" content="Finalisez votre commande et envoyez-la sur WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=4">
+<link rel="apple-touch-icon" href="logo.svg?v=4">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body data-root="">
+<header><div class="wrap">
+  <a class="logo" href="index.html"><img src="logo.svg?v=4" alt="" width="26" height="26"><span data-brand>RoyalMedia</span></a>
+  <nav id="navMenu">
+    <a href="index.html#produits">Produits</a>
+    <a href="index.html#comment">Comment ça marche</a>
+    <a href="reservation.html">Commander</a>
+    <a href="index.html#faq">FAQ</a>
+  </nav>
+  <div class="hactions">
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="Panier">🛒 <span id="cartCount">0</span></button>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">☰</button>
+  </div>
+</div></header>
+
+<main class="wrap narrow">
+  <h1 class="page-title">Finaliser ma commande</h1>
+  <p class="lead">Vérifiez votre panier, remplissez vos coordonnées, puis envoyez la commande sur WhatsApp. Vous payez à la livraison.</p>
+  <div class="layout">
+    <div>
+      <form id="form-commande" novalidate>
+        <div class="row">
+          <label>Nom complet<input name="Nom" required autocomplete="name"></label>
+          <label>Numéro de téléphone<input id="tel" name="Téléphone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00"></label>
+        </div>
+        <label>Ville<input name="Ville" required autocomplete="address-level2" placeholder="Ex : Tan-Tan"></label>
+        <label>Adresse de livraison<input id="localisation" name="Adresse" required autocomplete="street-address" placeholder="Quartier, rue, repère"></label>
+        <div>
+          <button class="btn ghost" id="btn-position" type="button">📍 Utiliser ma position</button>
+          <p class="pos-msg" id="position-msg"></p>
+        </div>
+        <label>Remarque (facultatif)<textarea name="Remarque"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn wa" type="submit">Envoyer ma commande sur WhatsApp</button>
+      </form>
+    </div>
+    <aside class="sum" aria-label="Résumé">
+      <h2>Mon panier</h2>
+      <div id="sum-items"></div>
+      <div class="line"><span>Livraison</span><span>Gratuite</span></div>
+      <div class="line total"><span>Total à payer</span><span id="sum-total">0 DH</span></div>
+      <p class="note">Livraison gratuite partout au Maroc. Paiement en espèces à la réception.</p>
+    </aside>
+  </div>
+</main>
+
+<footer style="text-align:center"><div class="wrap">
+  <strong data-brand>RoyalMedia</strong><br>
+  Accessoires téléphone, livraison gratuite partout au Maroc.<br>
+  WhatsApp : <a id="wlink" href="#">07 79 08 48 60</a>
+  <p>&copy; RoyalMedia.MA</p>
+</div></footer>
+<a class="fab" id="fab" href="#">Écrire sur WhatsApp</a>
+<script src="script.js?v=4"></script>
+</body>
+</html>

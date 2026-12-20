@@ -1,0 +1,8 @@
+COMMENT MODIFIER LE SITE
+========================
+Prix        : ouvrez pochettes/index.html (ou verres, supports, ecouteurs, chargeurs, accessoires)
+              et changez data-price="79" (prix actuel) et data-old="129" (ancien prix barré).
+              Le badge -% se calcule tout seul. Mettez data-old="0" pour enlever l'ancien prix.
+Numéro WhatsApp : script.js, tout en haut (CONFIG).
+Photos      : dossier img/ (nom-1.webp, nom-2.webp).
+Hébergement : envoyez tout le contenu du dossier tel quel (WhatsApp et localisation demandent HTTPS).
