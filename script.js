@@ -2,13 +2,13 @@ VITE_SUPABASE_URL=https://jegnbuvfnfejbyuaxrta.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_R8euomvPCTbeKWy8WPuHOQ_SAC3nHIq
 
 
+
 var CONFIG = {
-  whatsapp: "212779084860",        // 212 + ra9m bla 0
+  whatsapp: "212779084860",
   phoneDisplay: "07 79 08 48 60",
   brand: "RoyalMedia",
-  // Base de données des commandes (Supabase) : voir SETUP-COMMANDES.txt
-  supabaseUrl: "",                 // ex: https://abcd1234.supabase.co
-  supabaseKey: ""                  // clé "anon" / "publishable"
+  supabaseUrl: "https://jegnbuvfnfejbyuaxrta.supabase.co",
+  supabaseKey: "sb_publishable_R8euomvPCTbeKWy8WPuHOQ_SAC3nHIq"
 };
 
 (function () {
