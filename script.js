@@ -1,8 +1,3 @@
-VITE_SUPABASE_URL=https://jegnbuvfnfejbyuaxrta.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_R8euomvPCTbeKWy8WPuHOQ_SAC3nHIq
-
-
-
 var CONFIG = {
   whatsapp: "212779084860",
   phoneDisplay: "07 79 08 48 60",
@@ -29,7 +24,7 @@ var CONFIG = {
   var fab = $('fab');
   if (fab) fab.href = wa('Bonjour, je voudrais commander un accessoire.');
 
-  /* ---------- Prix + badge -% dyal les cartes (mn data-price / data-old) ---------- */
+  /* ---------- Prix + badge -% dyal les cartes ---------- */
   document.querySelectorAll('.card[data-price]').forEach(function (c) {
     var p = +c.dataset.price, o = +c.dataset.old || 0;
     var box = c.querySelector('.price');
@@ -163,20 +158,32 @@ var CONFIG = {
     });
   }
 
-  /* ---------- Tsjil l'commande f la base (ila kayna), 3 secondes max ---------- */
+  /* ---------- Tsjil l'commande f la base (Supabase), 4 secondes max ---------- */
   function saveOrder(o) {
     if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) return Promise.resolve();
     var ctl = new AbortController();
-    var to = setTimeout(function () { ctl.abort(); }, 3000);
+    var to = setTimeout(function () { ctl.abort(); }, 4000);
     return fetch(CONFIG.supabaseUrl + '/rest/v1/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': CONFIG.supabaseKey, 'Prefer': 'return=minimal' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': CONFIG.supabaseKey,
+        'Prefer': 'return=minimal'
+      },
       body: JSON.stringify(o),
       signal: ctl.signal
-    }).catch(function () {}).then(function () { clearTimeout(to); });
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          console.error('Supabase insert failed:', res.status, t);
+        });
+      }
+    }).catch(function (err) {
+      console.error('Supabase network error:', err);
+    }).then(function () { clearTimeout(to); });
   }
 
-  /* ---------- Formulaire de commande -> WhatsApp (kol l'panier) ---------- */
+  /* ---------- Formulaire de commande -> base + WhatsApp ---------- */
   var form = $('form-commande');
   if (form) {
     form.addEventListener('submit', function (e) {
