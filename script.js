@@ -442,65 +442,12 @@ var CONFIG = {
 
   /* ---------- Save order to Supabase ---------- */
 
- 
-function saveOrder(o) {
-  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
-    return Promise.reject(
-      new Error("Configuration Supabase manquante.")
-    );
-  }
-
-  var ctl = new AbortController();
-
-  var timeout = setTimeout(function () {
-    ctl.abort();
-  }, 10000);
-
-  return fetch(CONFIG.supabaseUrl + "/rest/v1/orders", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": CONFIG.supabaseKey,
-      "Prefer": "return=minimal"
-    },
-    body: JSON.stringify(o),
-    signal: ctl.signal
-  })
-  .then(async function (res) {
-    var responseText = await res.text();
-
-    if (!res.ok) {
-      var detail = responseText;
-
-      try {
-        var data = JSON.parse(responseText);
-        detail =
-          (data.code ? data.code + ": " : "") +
-          (data.message || responseText) +
-          (data.hint ? " — " + data.hint : "");
-      } catch (e) {}
-
-      console.error("Supabase error:", res.status, detail);
-
-      throw new Error(
-        "Supabase (" + res.status + "): " + detail
+  function saveOrder(o) {
+    if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
+      return Promise.reject(
+        new Error("Configuration Supabase manquante.")
       );
     }
-
-    return true;
-  })
-  .catch(function (error) {
-    if (error.name === "AbortError") {
-      throw new Error("Délai dépassé. Réessayez.");
-    }
-
-    throw error;
-  })
-  .finally(function () {
-    clearTimeout(timeout);
-  });
-}
-
 
     var ctl = new AbortController();
 
@@ -508,32 +455,37 @@ function saveOrder(o) {
       ctl.abort();
     }, 10000);
 
-    return fetch(
-      CONFIG.supabaseUrl + "/rest/v1/orders",
-      {
-        method: "POST",
+    return fetch(CONFIG.supabaseUrl + "/rest/v1/orders", {
+      method: "POST",
 
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": CONFIG.supabaseKey,
-          "Prefer": "return=minimal"
-        },
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": CONFIG.supabaseKey,
+        "Prefer": "return=minimal"
+      },
 
-        body: JSON.stringify(o),
-        signal: ctl.signal
-      }
-    )
+      body: JSON.stringify(o),
+      signal: ctl.signal
+    })
     .then(function (res) {
       if (!res.ok) {
-        return res.text().then(function (message) {
-          console.error(
-            "Supabase insert failed:",
-            res.status,
-            message
-          );
+        return res.text().then(function (responseText) {
+          var detail = responseText;
+
+          try {
+            var data = JSON.parse(responseText);
+
+            detail =
+              (data.code ? data.code + ": " : "") +
+              (data.message || responseText) +
+              (data.hint ? " — " + data.hint : "");
+
+          } catch (e) {}
+
+          console.error("Supabase error:", res.status, detail);
 
           throw new Error(
-            "Impossible d'enregistrer la commande."
+            "Supabase (" + res.status + "): " + detail
           );
         });
       }
@@ -614,8 +566,7 @@ function saveOrder(o) {
           "• " + i.name +
           (i.opt ? " (" + i.opt + ")" : "") +
           " x" + i.qty +
-          " = " + dh(i.qty * i.price) +
-          "\n";
+          " = " + dh(i.qty * i.price) + "\n";
       });
 
       msg +=
@@ -635,7 +586,7 @@ function saveOrder(o) {
 
       msg += "\nPaiement à la livraison.";
 
-      /* Data matching the Supabase orders table */
+      /* Match the orders database columns */
 
       var order = {
         name: (d.get("Nom") || "").toString().trim(),
@@ -669,25 +620,53 @@ function saveOrder(o) {
         sendBtn.textContent = "Envoi en cours...";
       }
 
+      /* Save first, then show confirmation */
+
       saveOrder(order)
         .then(function () {
           cart = [];
           render();
 
-          window.location.href = wa(msg);
+          if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Commande enregistrée";
+          }
+
+          var confirmed = window.confirm(
+            "✅ Votre commande est bien enregistrée chez RoyalMedia !\n\n" +
+            "Merci pour votre confiance.\n\n" +
+            "Cliquez sur OK pour continuer sur WhatsApp et confirmer votre commande."
+          );
+
+          if (confirmed) {
+            window.location.href = wa(msg);
+          } else {
+            if (err) {
+              err.textContent =
+                "Votre commande est enregistrée. Vous pouvez nous contacter sur WhatsApp pour terminer la confirmation.";
+            }
+          }
         })
         .catch(function (error) {
           console.error("Order error:", error);
 
-          if (err) {
-            err.textContent =
-              error.message ||
-              "Impossible d'enregistrer la commande. Réessayez.";
-          }
+          var proceed = window.confirm(
+            "L'enregistrement automatique a échoué.\n\n" +
+            "Voulez-vous quand même envoyer votre commande par WhatsApp ?"
+          );
 
-          if (sendBtn) {
-            sendBtn.disabled = false;
-            sendBtn.textContent = "Commander";
+          if (proceed) {
+            window.location.href = wa(msg);
+          } else {
+            if (err) {
+              err.textContent =
+                error.message || "Commande non enregistrée.";
+            }
+
+            if (sendBtn) {
+              sendBtn.disabled = false;
+              sendBtn.textContent = "Commander";
+            }
           }
         });
     });
