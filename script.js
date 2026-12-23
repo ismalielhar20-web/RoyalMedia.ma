@@ -733,7 +733,7 @@ var CONFIG = {
 
             title: "Enregistrement non confirmé",
 message:
-            "Échec de l'enregistrement.\n\nDétail technique : " +
+  "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",})();
 String(error && error.message ? error.message : error).slice(0, 500)
 
             primaryText: "Envoyer via WhatsApp",
