@@ -504,6 +504,61 @@ var CONFIG = {
     });
   }
 
+  /* ---------- Styled order modal ---------- */
+
+  function showOrderModal(options) {
+    var modal = $("orderModal");
+    var title = $("orderModalTitle");
+    var message = $("orderModalMessage");
+    var icon = $("orderModalIcon");
+    var primary = $("orderModalPrimary");
+    var secondary = $("orderModalSecondary");
+
+    if (!modal || !title || !message ||
+        !icon || !primary || !secondary) {
+      return false;
+    }
+
+    title.textContent = options.title;
+    message.textContent = options.message;
+    icon.textContent = options.icon;
+    primary.textContent = options.primaryText;
+    secondary.textContent = options.secondaryText;
+
+    primary.onclick = function () {
+      if (typeof options.onPrimary === "function") {
+        options.onPrimary();
+      }
+    };
+
+    secondary.onclick = function () {
+      modal.hidden = true;
+
+      if (typeof options.onSecondary === "function") {
+        options.onSecondary();
+      }
+    };
+
+    modal.onclick = function (event) {
+      if (
+        event.target === modal ||
+        (event.target &&
+          event.target.hasAttribute("data-close-order-modal"))
+      ) {
+        modal.hidden = true;
+
+        if (typeof options.onSecondary === "function") {
+          options.onSecondary();
+        }
+      }
+    };
+
+    modal.hidden = false;
+    primary.focus();
+
+    return true;
+  }
+
   /* ---------- Submit order ---------- */
 
   var form = $("form-commande");
@@ -586,7 +641,7 @@ var CONFIG = {
 
       msg += "\nPaiement à la livraison.";
 
-      /* Match the orders database columns */
+      /* Data matching Supabase orders table */
 
       var order = {
         name: (d.get("Nom") || "").toString().trim(),
@@ -620,7 +675,7 @@ var CONFIG = {
         sendBtn.textContent = "Envoi en cours...";
       }
 
-      /* Save first, then show confirmation */
+      /* Save first, then show styled confirmation */
 
       saveOrder(order)
         .then(function () {
@@ -632,40 +687,80 @@ var CONFIG = {
             sendBtn.textContent = "Commande enregistrée";
           }
 
-          var confirmed = window.confirm(
-            "✅ Votre commande est bien enregistrée chez RoyalMedia !\n\n" +
-            "Merci pour votre confiance.\n\n" +
-            "Cliquez sur OK pour continuer sur WhatsApp et confirmer votre commande."
-          );
+          var modalShown = showOrderModal({
+            icon: "✓",
 
-          if (confirmed) {
-            window.location.href = wa(msg);
-          } else {
+            title: "Votre commande est enregistrée !",
+
+            message:
+              "Merci pour votre confiance. Votre commande a bien été enregistrée chez RoyalMedia.",
+
+            primaryText: "Confirmer sur WhatsApp",
+
+            secondaryText: "Continuer sur le site",
+
+            onPrimary: function () {
+              window.location.href = wa(msg);
+            },
+
+            onSecondary: function () {
+              form.reset();
+
+              if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Commander";
+              }
+            }
+          });
+
+          if (!modalShown) {
             if (err) {
               err.textContent =
-                "Votre commande est enregistrée. Vous pouvez nous contacter sur WhatsApp pour terminer la confirmation.";
+                "Commande enregistrée. Ajoutez le HTML de confirmation dans reservation.html.";
+            }
+
+            if (sendBtn) {
+              sendBtn.disabled = false;
+              sendBtn.textContent = "Commande enregistrée";
             }
           }
         })
         .catch(function (error) {
           console.error("Order error:", error);
 
-          var proceed = window.confirm(
-            "L'enregistrement automatique a échoué.\n\n" +
-            "Voulez-vous quand même envoyer votre commande par WhatsApp ?"
-          );
+          var modalShown = showOrderModal({
+            icon: "!",
 
-          if (proceed) {
-            window.location.href = wa(msg);
-          } else {
+            title: "Enregistrement non confirmé",
+
+            message:
+              "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",
+
+            primaryText: "Envoyer via WhatsApp",
+
+            secondaryText: "Fermer",
+
+            onPrimary: function () {
+              window.location.href = wa(msg);
+            },
+
+            onSecondary: function () {
+              if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Réessayer";
+              }
+            }
+          });
+
+          if (!modalShown) {
             if (err) {
               err.textContent =
-                error.message || "Commande non enregistrée.";
+                error.message || "Impossible d'enregistrer la commande.";
             }
 
             if (sendBtn) {
               sendBtn.disabled = false;
-              sendBtn.textContent = "Commander";
+              sendBtn.textContent = "Réessayer";
             }
           }
         });

@@ -75,6 +75,123 @@ footer{padding:36px 0 90px;color:var(--muted);border-top:1px solid var(--line);f
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--wa);color:#fff;font-weight:700;text-decoration:none;padding:14px 20px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:6}
 
 /* ===== Page reservation ===== */
+
+/* ===== ROYALMEDIA ORDER MODAL ===== */
+
+.rm-modal[hidden] {
+  display: none !important;
+}
+
+.rm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.rm-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .65);
+  backdrop-filter: blur(5px);
+}
+
+.rm-modal__box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface, #fff);
+  color: var(--text, #222);
+  border: 1px solid var(--line, #eee);
+  border-radius: 22px;
+  padding: 30px 22px;
+  text-align: center;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .25);
+  animation: rmModalIn .25s ease-out;
+}
+
+.rm-modal__icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e7f8ed;
+  color: #159447;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.rm-modal__box h2 {
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+
+.rm-modal__box p {
+  font-size: 15px;
+  line-height: 1.8;
+  opacity: .8;
+  margin: 0 0 23px;
+}
+
+.rm-modal__actions {
+  display: grid;
+  gap: 10px;
+}
+
+.rm-modal__actions button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rm-modal__primary {
+  background: var(--red, #c62828);
+  color: white;
+}
+
+.rm-modal__secondary {
+  background: #eeeeee;
+  color: #333;
+}
+
+.rm-modal__actions button:active {
+  transform: scale(.98);
+}
+
+@keyframes rmModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .rm-modal__box {
+    padding: 26px 18px;
+    border-radius: 19px;
+  }
+
+  .rm-modal__box h2 {
+    font-size: 20px;
+  }
+}
+
 .page-title{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;margin:34px 0 8px;letter-spacing:-.02em;color:var(--red)}
 .lead{color:var(--muted);margin:0 0 28px}
 .layout{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start;padding-bottom:90px}

@@ -65,7 +65,53 @@
   <p>&copy; RoyalMedia.MA</p>
 </div></footer>
 <a class="fab" id="fab" href="#">Écrire sur WhatsApp</a>
-<script src="script.js?v=4"></script>
+
+<!-- RoyalMedia Order Confirmation Modal -->
+<div class="rm-modal" id="orderModal" hidden>
+
+  <div class="rm-modal__overlay" data-close-order-modal></div>
+
+  <section class="rm-modal__box"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="orderModalTitle"
+    aria-describedby="orderModalMessage">
+
+    <div class="rm-modal__icon" id="orderModalIcon">
+      ✓
+    </div>
+
+    <h2 id="orderModalTitle">
+      Votre commande est enregistrée !
+    </h2>
+
+    <p id="orderModalMessage">
+      Merci pour votre confiance.
+      Votre commande a bien été enregistrée chez RoyalMedia.
+    </p>
+
+    <div class="rm-modal__actions">
+
+      <button
+        type="button"
+        class="rm-modal__secondary"
+        id="orderModalSecondary">
+        Continuer sur le site
+      </button>
+
+      <button
+        type="button"
+        class="rm-modal__primary"
+        id="orderModalPrimary">
+        Confirmer sur WhatsApp
+      </button>
+
+    </div>
+
+  </section>
+</div>
+
+<script src="script.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "420736e25cfa49d583d47f5588636d92"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
