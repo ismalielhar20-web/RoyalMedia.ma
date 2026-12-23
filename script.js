@@ -211,7 +211,7 @@ var CONFIG = {
       });
       msg += '\nPaiement à la livraison.';
 
-      var order = {
+     var order = {
   name: (d.get('Nom') || '').toString().trim(),
   phone: (d.get('Téléphone') || '').toString().trim(),
   details: JSON.stringify({
@@ -226,6 +226,9 @@ var CONFIG = {
         price: i.price
       };
     }),
+    total: total()
+  })
+};
     total: total()
   })
 };
