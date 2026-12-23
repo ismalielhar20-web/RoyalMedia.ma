@@ -56,7 +56,7 @@ var CONFIG = {
     fab.href = wa("Bonjour, je voudrais commander un accessoire.");
   }
 
-  /* ---------- Product prices and discounts ---------- */
+  /* ---------- Product prices ---------- */
 
   document.querySelectorAll(".card[data-price]").forEach(function (c) {
     var p = Number(c.dataset.price) || 0;
@@ -195,23 +195,15 @@ var CONFIG = {
     var cpItems = $("cpItems");
     var cpTotal = $("cpTotal");
 
-    if (cpItems) {
-      cpItems.innerHTML = rows();
-    }
-
-    if (cpTotal) {
-      cpTotal.textContent = dh(total());
-    }
+    if (cpItems) cpItems.innerHTML = rows();
+    if (cpTotal) cpTotal.textContent = dh(total());
 
     var si = $("sum-items");
     var st = $("sum-total");
 
     if (si) {
       si.innerHTML = rows();
-
-      if (st) {
-        st.textContent = dh(total());
-      }
+      if (st) st.textContent = dh(total());
     }
 
     save();
@@ -221,7 +213,6 @@ var CONFIG = {
 
   function toast(m) {
     var t = $("toast");
-
     if (!t) return;
 
     t.textContent = m;
@@ -235,12 +226,12 @@ var CONFIG = {
   }
 
   function panel(open) {
-    var cartPanel = $("cartPanel");
+    var p = $("cartPanel");
     var overlay = $("cartOverlay");
 
-    if (!cartPanel || !overlay) return;
+    if (!p || !overlay) return;
 
-    cartPanel.hidden = !open;
+    p.hidden = !open;
     overlay.hidden = !open;
   }
 
@@ -249,15 +240,12 @@ var CONFIG = {
   document.addEventListener("click", function (e) {
     var t = e.target;
 
-    if (!t || typeof t.closest !== "function") {
-      return;
-    }
+    if (!t || typeof t.closest !== "function") return;
 
     var add = t.closest(".add-btn");
 
     if (add) {
       var c = add.closest(".card");
-
       if (!c) return;
 
       var sels = c.querySelectorAll("select.opt");
@@ -308,19 +296,14 @@ var CONFIG = {
 
     if (b) {
       var index = Number(b.dataset.k);
-      var it = cart[index];
+      var item = cart[index];
 
-      if (!it) return;
+      if (!item) return;
 
-      it.qty += b.dataset.act === "plus" ? 1 : -1;
+      item.qty += b.dataset.act === "plus" ? 1 : -1;
 
-      if (it.qty > 20) {
-        it.qty = 20;
-      }
-
-      if (it.qty <= 0) {
-        cart.splice(index, 1);
-      }
+      if (item.qty > 20) item.qty = 20;
+      if (item.qty <= 0) cart.splice(index, 1);
 
       render();
       return;
@@ -330,14 +313,11 @@ var CONFIG = {
 
     if (th) {
       var card = th.closest(".card");
-
       if (!card) return;
 
       var main = card.querySelector(".main");
 
-      if (main) {
-        main.src = th.src;
-      }
+      if (main) main.src = th.src;
 
       card.querySelectorAll(".thumbs img").forEach(function (x) {
         x.classList.toggle("on", x === th);
@@ -449,7 +429,6 @@ var CONFIG = {
 
           try {
             var data = JSON.parse(responseText);
-
             detail =
               (data.code ? data.code + ": " : "") +
               (data.message || responseText) +
@@ -499,31 +478,13 @@ var CONFIG = {
     primary.textContent = options.primaryText;
     secondary.textContent = options.secondaryText;
 
-    primary.onclick = function () {
-      if (typeof options.onPrimary === "function") {
-        options.onPrimary();
-      }
-    };
+    primary.onclick = options.onPrimary || null;
 
     secondary.onclick = function () {
       modal.hidden = true;
 
-      if (typeof options.onSecondary === "function") {
+      if (options.onSecondary) {
         options.onSecondary();
-      }
-    };
-
-    modal.onclick = function (event) {
-      if (
-        event.target === modal ||
-        (event.target &&
-          event.target.hasAttribute("data-close-order-modal"))
-      ) {
-        modal.hidden = true;
-
-        if (typeof options.onSecondary === "function") {
-          options.onSecondary();
-        }
       }
     };
 
@@ -557,8 +518,7 @@ var CONFIG = {
       for (var i = 0; i < req.length; i++) {
         if (!String(req[i].value || "").trim()) {
           if (err) {
-            err.textContent =
-              "Remplissez tous les champs obligatoires.";
+            err.textContent = "Remplissez tous les champs obligatoires.";
           }
           req[i].focus();
           return;
@@ -574,50 +534,61 @@ var CONFIG = {
         return;
       }
 
-      if (err) {
-        err.textContent = "";
-      }
+      if (err) err.textContent = "";
 
       var d = new FormData(form);
+
+      var customerName = String(
+        d.get("Nom") || d.get("nom") || ""
+      ).trim();
+
+      var customerPhone = String(
+        d.get("Téléphone") ||
+        d.get("telephone") ||
+        d.get("tel") ||
+        d.get("phone") ||
+        tel.value ||
+        ""
+      ).trim();
+
+      if (!customerPhone) {
+        if (err) err.textContent = "Veuillez saisir votre téléphone.";
+        return;
+      }
 
       /* WhatsApp message */
 
       var msg = "Nouvelle commande " + CONFIG.brand + "\n\n";
 
       cart.forEach(function (i) {
-        msg +=
-          "• " + i.name +
+        msg += "• " + i.name +
           (i.opt ? " (" + i.opt + ")" : "") +
           " x" + i.qty +
           " = " + dh(i.qty * i.price) + "\n";
       });
 
-      msg +=
-        "\nLivraison : gratuite" +
-        "\nTotal à payer : " + dh(total()) +
-        "\n\n";
+      msg += "\nLivraison : gratuite\n";
+      msg += "Total à payer : " + dh(total()) + "\n\n";
 
       ["Nom", "Téléphone", "Ville", "Adresse", "Remarque"].forEach(
         function (n) {
-          var v = (d.get(n) || "").toString().trim();
-
-          if (v) {
-            msg += n + " : " + v + "\n";
-          }
+          var v = String(d.get(n) || "").trim();
+          if (v) msg += n + " : " + v + "\n";
         }
       );
 
       msg += "\nPaiement à la livraison.";
 
-      /* Data matching Supabase orders table */
+      /* Database order */
 
       var order = {
-        name: (d.get("Nom") || "").toString().trim(),
-        phone: (d.get("Téléphone") || "").toString().trim(),
+        name: customerName,
+        phone: customerPhone,
+        telephone: customerPhone,
         details: JSON.stringify({
-          ville: (d.get("Ville") || "").toString().trim(),
-          adresse: (d.get("Adresse") || "").toString().trim(),
-          remarque: (d.get("Remarque") || "").toString().trim(),
+          ville: String(d.get("Ville") || "").trim(),
+          adresse: String(d.get("Adresse") || "").trim(),
+          remarque: String(d.get("Remarque") || "").trim(),
           items: cart.map(function (i) {
             return {
               name: i.name,
@@ -637,17 +608,12 @@ var CONFIG = {
         sendBtn.textContent = "Envoi en cours...";
       }
 
-      /* Save first, then show confirmation */
+      /* Save first */
 
       saveOrder(order)
         .then(function () {
           cart = [];
           render();
-
-          if (sendBtn) {
-            sendBtn.disabled = true;
-            sendBtn.textContent = "Commande enregistrée";
-          }
 
           var modalShown = showOrderModal({
             icon: "✓",
@@ -674,12 +640,7 @@ var CONFIG = {
           if (!modalShown) {
             if (err) {
               err.textContent =
-                "Commande enregistrée. La fenêtre de confirmation n'est pas installée dans reservation.html.";
-            }
-
-            if (sendBtn) {
-              sendBtn.disabled = false;
-              sendBtn.textContent = "Commande enregistrée";
+                "Commande enregistrée, mais la fenêtre de confirmation est absente.";
             }
           }
         })
@@ -689,10 +650,8 @@ var CONFIG = {
           var modalShown = showOrderModal({
             icon: "!",
             title: "Enregistrement non confirmé",
-            
             message:
-  "Échec de l'enregistrement. Détail technique : " +
-  String(error && error.message ? error.message : error).slice(0, 350),
+              "L'enregistrement automatique a échoué. Vous pouvez continuer votre demande sur WhatsApp.",
             primaryText: "Envoyer via WhatsApp",
             secondaryText: "Réessayer",
 
@@ -703,7 +662,7 @@ var CONFIG = {
             onSecondary: function () {
               if (sendBtn) {
                 sendBtn.disabled = false;
-                sendBtn.textContent = "Commander";
+                sendBtn.textContent = "Réessayer";
               }
             }
           });
@@ -735,11 +694,7 @@ var CONFIG = {
       var isOpen = navMenu.classList.contains("open");
 
       menuToggle.textContent = isOpen ? "✕" : "☰";
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-      );
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
     navMenu.querySelectorAll("a").forEach(function (link) {
@@ -757,7 +712,6 @@ var CONFIG = {
     function (button) {
       button.addEventListener("click", function () {
         var item = button.closest(".faq-item");
-
         if (!item) return;
 
         var isActive = item.classList.contains("active");
