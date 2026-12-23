@@ -212,14 +212,23 @@ var CONFIG = {
       msg += '\nPaiement à la livraison.';
 
       var order = {
-        nom: (d.get('Nom') || '').toString().trim(),
-        telephone: (d.get('Téléphone') || '').toString().trim(),
-        ville: (d.get('Ville') || '').toString().trim(),
-        adresse: (d.get('Adresse') || '').toString().trim(),
-        remarque: (d.get('Remarque') || '').toString().trim(),
-        items: cart.map(function (i) { return { name: i.name, opt: i.opt, qty: i.qty, price: i.price }; }),
-        total: total()
+  name: (d.get('Nom') || '').toString().trim(),
+  phone: (d.get('Téléphone') || '').toString().trim(),
+  details: JSON.stringify({
+    ville: (d.get('Ville') || '').toString().trim(),
+    adresse: (d.get('Adresse') || '').toString().trim(),
+    remarque: (d.get('Remarque') || '').toString().trim(),
+    items: cart.map(function (i) {
+      return {
+        name: i.name,
+        opt: i.opt,
+        qty: i.qty,
+        price: i.price
       };
+    }),
+    total: total()
+  })
+};
       var sendBtn = form.querySelector('button[type="submit"]');
       sendBtn.disabled = true; sendBtn.textContent = 'Envoi en cours...';
 

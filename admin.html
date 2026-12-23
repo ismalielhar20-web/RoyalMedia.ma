@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,151 +6,1042 @@
 <title>Commandes | RoyalMedia</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <link rel="icon" type="image/svg+xml" href="logo.svg?v=4">
 <link rel="stylesheet" href="style.css?v=4">
+
 <style>
-.ord{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.ord.nouvelle{border-color:var(--red);border-width:2px}
-.ord-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
-.ord h3{font-size:1.1rem}
-.ord small{color:var(--muted)}
-.ord ul{margin:8px 0;padding-left:18px}
-.ord .tot{font-weight:800;color:var(--red);font-size:1.1rem}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.acts select{width:auto;padding:8px}
-.acts .btn{padding:9px 14px;font-size:.9rem}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
-.bar select{width:auto}
-.login{max-width:380px;margin:40px auto}
-.login form{display:grid;gap:12px}
+.ord {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.ord.nouvelle {
+  border-color: var(--red);
+  border-width: 2px;
+}
+
+.ord-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ord h3 {
+  font-size: 1.1rem;
+}
+
+.ord small {
+  color: var(--muted);
+}
+
+.ord ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.ord .tot {
+  font-weight: 800;
+  color: var(--red);
+  font-size: 1.1rem;
+}
+
+.acts,
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.acts {
+  margin-top: 10px;
+}
+
+.acts select,
+.bar select {
+  width: auto;
+  padding: 8px;
+}
+
+.acts .btn {
+  padding: 9px 14px;
+  font-size: .9rem;
+}
+
+.bar {
+  margin: 0 0 14px;
+}
+
+.login {
+  max-width: 380px;
+  margin: 40px auto;
+}
+
+.login form {
+  display: grid;
+  gap: 12px;
+}
+
+.message {
+  margin: 10px 0;
+  font-size: .95rem;
+}
+
+#ycStatus {
+  color: var(--muted);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px 10px;
+}
+
 </style>
 </head>
+
 <body data-root="">
-<header><div class="wrap">
-  <a class="logo" href="index.html"><img src="logo.svg?v=4" alt="" width="26" height="26"><span data-brand>RoyalMedia</span></a>
-  <div class="hactions"><button class="btn ghost" id="logout" type="button" hidden style="padding:8px 14px">Déconnexion</button></div>
-</div></header>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html">
+      <img src="logo.svg?v=4" alt="" width="26" height="26">
+      <span data-brand>RoyalMedia</span>
+    </a>
+
+    <div class="hactions">
+      <button
+        class="btn ghost"
+        id="logout"
+        type="button"
+        hidden
+        style="padding:8px 14px"
+      >
+        Déconnexion
+      </button>
+    </div>
+  </div>
+</header>
 
 <main class="wrap narrow">
+
   <h1 class="page-title">Commandes</h1>
 
-  <p id="nocfg" hidden class="err">La base de données n’est pas encore configurée. Remplissez supabaseUrl et supabaseKey en haut de script.js (voir SETUP-COMMANDES.txt).</p>
+  <p id="nocfg" class="err" hidden>
+    La base de données n’est pas configurée.
+    Vérifiez Supabase dans script.js.
+  </p>
 
+  <!-- LOGIN -->
   <div id="login" class="login" hidden>
+
     <form id="loginForm">
-      <label>Email<input id="em" type="email" autocomplete="username" required></label>
-      <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
+
+      <label>
+        Email
+        <input
+          id="em"
+          type="email"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label>
+        Mot de passe
+        <input
+          id="pw"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
       <p class="err" id="lerr" role="alert"></p>
-      <button class="btn" type="submit">Se connecter</button>
+
+      <button class="btn" id="loginBtn" type="submit">
+        Se connecter
+      </button>
+
     </form>
+
   </div>
 
+  <!-- ADMIN -->
   <div id="app" hidden>
+
     <div class="bar">
-      <strong id="stats"></strong>
+
+      <strong id="stats">Chargement...</strong>
+
       <select id="flt" aria-label="Filtrer">
+
         <option value="">Toutes</option>
         <option value="nouvelle">Nouvelles</option>
         <option value="confirmée">Confirmées</option>
+        <option value="expédiée">Expédiées</option>
         <option value="livrée">Livrées</option>
+        <option value="retournée">Retournées</option>
         <option value="annulée">Annulées</option>
+
       </select>
-      <button class="btn ghost" id="refresh" type="button" style="padding:8px 14px">Actualiser</button>
+
+      <button
+        class="btn ghost"
+        id="refresh"
+        type="button"
+        style="padding:8px 14px"
+      >
+        Actualiser
+      </button>
+
+      <button
+        class="btn"
+        id="connectYouCan"
+        type="button"
+      >
+        Connecter YouCan
+      </button>
+
     </div>
+
+    <p class="message" id="ycStatus" role="status"></p>
+
     <p class="err" id="aerr" role="alert"></p>
+
     <div id="list"></div>
+
   </div>
+
 </main>
 
-<script src="script.js?v=4"></script>
+<!-- Existing configuration -->
+<script src="script.js?v=6"></script>
+
 <script>
 (function () {
-  var U = CONFIG.supabaseUrl, K = CONFIG.supabaseKey, tok = null, orders = [];
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  if (!U || !K) { $('nocfg').hidden = false; return; }
 
-  try { tok = sessionStorage.getItem('rm_tok'); } catch (e) {}
-  function hdr() { return { 'apikey': K, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }; }
-  function waNum(t) {
-    var d = String(t).replace(/\D/g, '');
-    if (d.indexOf('00') === 0) d = d.slice(2); else if (d.charAt(0) === '0') d = '212' + d.slice(1);
-    return d;
-  }
-  function logout(msg) {
-    tok = null; try { sessionStorage.removeItem('rm_tok'); } catch (e) {}
-    show(); if (msg) $('lerr').textContent = msg;
-  }
-  function show() {
-    $('login').hidden = !!tok; $('app').hidden = !tok; $('logout').hidden = !tok;
-    if (tok) load();
-  }
+  "use strict";
 
-  $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    $('lerr').textContent = '';
-    fetch(U + '/auth/v1/token?grant_type=password', {
-      method: 'POST', headers: { 'apikey': K, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: $('em').value.trim(), password: $('pw').value })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j.access_token) { tok = j.access_token; try { sessionStorage.setItem('rm_tok', tok); } catch (e) {} show(); }
-      else $('lerr').textContent = 'Email ou mot de passe incorrect.';
-    }).catch(function () { $('lerr').textContent = 'Connexion impossible. Réessayez.'; });
-  });
-  $('logout').addEventListener('click', function () { logout(); });
-  $('refresh').addEventListener('click', load);
-  $('flt').addEventListener('change', draw);
+  /* =====================================
+     CONFIGURATION
+  ===================================== */
 
-  function load() {
-    $('aerr').textContent = '';
-    fetch(U + '/rest/v1/orders?select=*&order=created_at.desc&limit=500', { headers: hdr() })
-      .then(function (r) {
-        if (r.status === 401) { logout('Session expirée, reconnectez-vous.'); throw 0; }
-        return r.json();
-      }).then(function (a) { orders = Array.isArray(a) ? a : []; draw(); })
-      .catch(function (e) { if (e !== 0) $('aerr').textContent = 'Impossible de charger les commandes.'; });
+  var CONFIG_ADMIN = window.CONFIG || {};
+
+  var U = CONFIG_ADMIN.supabaseUrl;
+  var K = CONFIG_ADMIN.supabaseKey;
+
+  var tok = null;
+  var orders = [];
+
+  var STATUSES = [
+    "nouvelle",
+    "confirmée",
+    "expédiée",
+    "livrée",
+    "retournée",
+    "annulée"
+  ];
+
+  function $(id) {
+    return document.getElementById(id);
   }
 
-  function draw() {
-    var f = $('flt').value;
-    var nb = orders.filter(function (o) { return o.status === 'nouvelle'; }).length;
-    $('stats').textContent = nb + ' nouvelle(s) · ' + orders.length + ' au total';
-    var list = orders.filter(function (o) { return !f || o.status === f; });
-    $('list').innerHTML = list.length ? list.map(function (o) {
-      var items = (o.items || []).map(function (i) {
-        return '<li>' + esc(i.name) + (i.opt ? ' (' + esc(i.opt) + ')' : '') + ' × ' + esc(i.qty) + ' = ' + (i.qty * i.price) + ' DH</li>';
-      }).join('');
-      var adr = /^https?:\/\//.test(o.adresse || '') ? '<a href="' + esc(o.adresse) + '" target="_blank" rel="noopener">📍 Voir sur la carte</a>' : esc(o.adresse);
-      var opts = ['nouvelle', 'confirmée', 'livrée', 'annulée'].map(function (s) {
-        return '<option' + (s === o.status ? ' selected' : '') + '>' + s + '</option>';
-      }).join('');
-      var hello = encodeURIComponent('Bonjour ' + o.nom + ', c’est ' + CONFIG.brand + ' à propos de votre commande.');
-      return '<div class="ord ' + esc(o.status) + '"><div class="ord-top"><h3>' + esc(o.nom) + '</h3><small>' + new Date(o.created_at).toLocaleString('fr-FR') + '</small></div>' +
-        '<div><a href="tel:' + esc(o.telephone) + '">📞 ' + esc(o.telephone) + '</a> · ' + esc(o.ville) + '</div>' +
-        '<div>' + adr + '</div>' + (o.remarque ? '<div><small>Remarque : ' + esc(o.remarque) + '</small></div>' : '') +
-        '<ul>' + items + '</ul><div class="tot">Total : ' + esc(o.total) + ' DH <small>(livraison gratuite)</small></div>' +
-        '<div class="acts"><select data-id="' + o.id + '" aria-label="Statut">' + opts + '</select>' +
-        '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + waNum(o.telephone) + '?text=' + hello + '">WhatsApp client</a>' +
-        '<button class="btn ghost" type="button" data-del="' + o.id + '">Supprimer</button></div></div>';
-    }).join('') : '<p class="empty">Aucune commande.</p>';
+  function esc(value) {
+
+    return String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      function (c) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[c];
+      }
+    );
+
   }
 
-  $('list').addEventListener('change', function (e) {
-    var s = e.target.closest('select[data-id]'); if (!s) return;
-    fetch(U + '/rest/v1/orders?id=eq.' + encodeURIComponent(s.dataset.id), {
-      method: 'PATCH', headers: hdr(), body: JSON.stringify({ status: s.value })
-    }).then(load).catch(function () { $('aerr').textContent = 'Modification impossible.'; });
-  });
-  $('list').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-del]'); if (!b) return;
-    if (!confirm('Supprimer cette commande ?')) return;
-    fetch(U + '/rest/v1/orders?id=eq.' + encodeURIComponent(b.dataset.del), { method: 'DELETE', headers: hdr() })
-      .then(load).catch(function () { $('aerr').textContent = 'Suppression impossible.'; });
-  });
+  function setMessage(id, message) {
+    $(id).textContent = message || "";
+  }
 
-  show();
-  setInterval(function () { if (tok) load(); }, 60000);
+  /* =====================================
+     CHECK CONFIG
+  ===================================== */
+
+  if (!U || !K) {
+
+    $("nocfg").hidden = false;
+    return;
+
+  }
+
+  /* =====================================
+     SESSION
+  ===================================== */
+
+  try {
+
+    tok = sessionStorage.getItem("rm_tok");
+
+  } catch (e) {
+
+    tok = null;
+
+  }
+
+  function saveSession(accessToken) {
+
+    tok = accessToken;
+
+    try {
+      sessionStorage.setItem("rm_tok", tok);
+    } catch (e) {}
+
+  }
+
+  function clearSession(message) {
+
+    tok = null;
+
+    orders = [];
+
+    try {
+      sessionStorage.removeItem("rm_tok");
+    } catch (e) {}
+
+    $("login").hidden = false;
+    $("app").hidden = true;
+    $("logout").hidden = true;
+
+    $("list").innerHTML = "";
+    $("stats").textContent = "";
+
+    setMessage("aerr", "");
+    setMessage("ycStatus", "");
+    setMessage("lerr", message || "");
+
+  }
+
+  function showApp() {
+
+    $("login").hidden = !!tok;
+    $("app").hidden = !tok;
+    $("logout").hidden = !tok;
+
+    if (tok) {
+      loadOrders();
+    }
+
+  }
+
+  /* =====================================
+     ADMIN EDGE FUNCTION
+  ===================================== */
+
+  async function adminRequest(action, extra) {
+
+    if (!tok) {
+      throw new Error("Veuillez vous connecter.");
+    }
+
+    var response = await fetch(
+      U + "/functions/v1/youcan-oauth",
+      {
+        method: "POST",
+
+        headers: {
+          "apikey": K,
+          "Authorization": "Bearer " + tok,
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(
+          Object.assign(
+            { action: action },
+            extra || {}
+          )
+        )
+      }
+    );
+
+    var raw = await response.text();
+
+    var result = {};
+
+    try {
+
+      result = raw ? JSON.parse(raw) : {};
+
+    } catch (e) {
+
+      result = {
+        error: raw || "Réponse invalide du serveur."
+      };
+
+    }
+
+    if (response.status === 401) {
+
+      clearSession("Session expirée. Reconnectez-vous.");
+
+      throw new Error("Session expirée.");
+
+    }
+
+    if (!response.ok) {
+
+      throw new Error(
+        result.error || "Une erreur est survenue."
+      );
+
+    }
+
+    return result;
+
+  }
+
+  /* =====================================
+     LOGIN
+  ===================================== */
+
+  $("loginForm").addEventListener(
+    "submit",
+    async function (e) {
+
+      e.preventDefault();
+
+      var button = $("loginBtn");
+
+      button.disabled = true;
+      button.textContent = "Connexion...";
+
+      setMessage("lerr", "");
+
+      try {
+
+        var response = await fetch(
+          U + "/auth/v1/token?grant_type=password",
+          {
+            method: "POST",
+
+            headers: {
+              "apikey": K,
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+              email: $("em").value.trim(),
+              password: $("pw").value
+            })
+          }
+        );
+
+        var data = await response.json();
+
+        if (!response.ok || !data.access_token) {
+
+          throw new Error(
+            "Email ou mot de passe incorrect."
+          );
+
+        }
+
+        saveSession(data.access_token);
+
+        $("pw").value = "";
+
+        showApp();
+
+      } catch (error) {
+
+        setMessage(
+          "lerr",
+          error.message || "Connexion impossible."
+        );
+
+      } finally {
+
+        button.disabled = false;
+        button.textContent = "Se connecter";
+
+      }
+
+    }
+  );
+
+  /* =====================================
+     LOGOUT
+  ===================================== */
+
+  $("logout").addEventListener(
+    "click",
+    function () {
+
+      clearSession();
+
+    }
+  );
+
+  /* =====================================
+     ORDER DETAILS
+  ===================================== */
+
+  function parseDetails(value) {
+
+    if (value && typeof value === "object") {
+      return value;
+    }
+
+    try {
+
+      return JSON.parse(value || "{}");
+
+    } catch (e) {
+
+      return {
+        remarque: String(value || "")
+      };
+
+    }
+
+  }
+
+  function normalizeOrder(row) {
+
+    var details = parseDetails(row.details);
+
+    var status = row.status || "nouvelle";
+
+    if (status === "new") {
+      status = "nouvelle";
+    }
+
+    if (!STATUSES.includes(status)) {
+      status = "nouvelle";
+    }
+
+    return {
+
+      id: row.id,
+
+      created_at: row.created_at,
+
+      name: row.name || "",
+
+      phone: row.phone || "",
+
+      ville: details.ville || "",
+
+      adresse: details.adresse || "",
+
+      remarque: details.remarque || "",
+
+      items: Array.isArray(details.items)
+        ? details.items
+        : [],
+
+      total: Number(details.total || 0),
+
+      status: status
+
+    };
+
+  }
+
+  /* =====================================
+     LOAD ORDERS
+  ===================================== */
+
+  async function loadOrders() {
+
+    setMessage("aerr", "");
+
+    $("stats").textContent = "Chargement...";
+
+    try {
+
+      var result = await adminRequest("orders.list");
+
+      if (!Array.isArray(result.orders)) {
+
+        throw new Error(
+          "Format des commandes invalide."
+        );
+
+      }
+
+      orders = result.orders.map(normalizeOrder);
+
+      drawOrders();
+
+    } catch (error) {
+
+      if (tok) {
+
+        setMessage(
+          "aerr",
+          error.message || "Impossible de charger les commandes."
+        );
+
+        $("stats").textContent = "Erreur de chargement";
+
+      }
+
+    }
+
+  }
+
+  $("refresh").addEventListener(
+    "click",
+    loadOrders
+  );
+
+  $("flt").addEventListener(
+    "change",
+    drawOrders
+  );
+
+  /* =====================================
+     PHONE
+  ===================================== */
+
+  function whatsappNumber(phone) {
+
+    var number = String(phone || "").replace(/\D/g, "");
+
+    if (number.indexOf("00") === 0) {
+
+      number = number.slice(2);
+
+    } else if (number.charAt(0) === "0") {
+
+      number = "212" + number.slice(1);
+
+    }
+
+    return number;
+
+  }
+
+  /* =====================================
+     ADDRESS LINK
+  ===================================== */
+
+  function addressHTML(address) {
+
+    if (!address) return "";
+
+    try {
+
+      var parsed = new URL(address);
+
+      if (
+        parsed.protocol === "https:" ||
+        parsed.protocol === "http:"
+      ) {
+
+        return '<a href="' +
+          esc(parsed.href) +
+          '" target="_blank" rel="noopener">' +
+          '📍 Voir sur la carte</a>';
+
+      }
+
+    } catch (e) {}
+
+    return esc(address);
+
+  }
+
+  /* =====================================
+     DRAW ORDERS
+  ===================================== */
+
+  function drawOrders() {
+
+    var filter = $("flt").value;
+
+    var newCount = orders.filter(function (o) {
+
+      return o.status === "nouvelle";
+
+    }).length;
+
+    $("stats").textContent =
+      newCount + " nouvelle(s) · " +
+      orders.length + " au total";
+
+    var filtered = orders.filter(function (o) {
+
+      return !filter || o.status === filter;
+
+    });
+
+    if (!filtered.length) {
+
+      $("list").innerHTML =
+        '<p class="empty">Aucune commande.</p>';
+
+      return;
+
+    }
+
+    $("list").innerHTML = filtered.map(
+      function (o) {
+
+        var itemsHTML = o.items.map(
+          function (item) {
+
+            var qty = Number(item.qty || 0);
+
+            var price = Number(item.price || 0);
+
+            return (
+              "<li>" +
+              esc(item.name) +
+
+              (
+                item.opt
+                  ? " (" + esc(item.opt) + ")"
+                  : ""
+              ) +
+
+              " × " + qty +
+
+              " = " + (qty * price) + " DH" +
+
+              "</li>"
+            );
+
+          }
+        ).join("");
+
+        if (!itemsHTML) {
+
+          itemsHTML =
+            "<li>Détails des articles non disponibles.</li>";
+
+        }
+
+        var optionsHTML = STATUSES.map(
+          function (status) {
+
+            return (
+              '<option value="' + esc(status) + '"' +
+
+              (
+                status === o.status
+                  ? " selected"
+                  : ""
+              ) +
+
+              ">" + esc(status) + "</option>"
+            );
+
+          }
+        ).join("");
+
+        var phone = whatsappNumber(o.phone);
+
+        var phoneHTML = phone
+          ? '<a href="tel:' + esc(phone) + '">' +
+              "📞 " + esc(o.phone) +
+            "</a>"
+          : esc(o.phone);
+
+        var whatsappHTML = phone
+          ? '<a class="btn wa" target="_blank" rel="noopener" href="' +
+              "https://wa.me/" +
+              esc(phone) +
+              "?text=" +
+              encodeURIComponent(
+                "Bonjour " +
+                o.name +
+                ", c’est RoyalMedia à propos de votre commande."
+              ) +
+              '">' +
+              "WhatsApp client" +
+            "</a>"
+          : "";
+
+        var deleteHTML = o.status === "annulée"
+          ? (
+              '<button class="btn ghost" type="button" ' +
+              'data-del="' + Number(o.id) + '">' +
+              "Supprimer" +
+              "</button>"
+            )
+          : "";
+
+        var date = o.created_at
+          ? new Date(o.created_at).toLocaleString("fr-FR")
+          : "";
+
+        return (
+
+          '<div class="ord ' + esc(o.status) + '">' +
+
+            '<div class="ord-top">' +
+
+              "<h3>" + esc(o.name) + "</h3>" +
+
+              "<small>" + esc(date) + "</small>" +
+
+            "</div>" +
+
+            "<div>" +
+              phoneHTML +
+
+              (
+                o.ville
+                  ? " · " + esc(o.ville)
+                  : ""
+              ) +
+
+            "</div>" +
+
+            "<div>" +
+              addressHTML(o.adresse) +
+            "</div>" +
+
+            (
+              o.remarque
+                ? (
+                    "<div><small>Remarque : " +
+                    esc(o.remarque) +
+                    "</small></div>"
+                  )
+                : ""
+            ) +
+
+            "<ul>" +
+              itemsHTML +
+            "</ul>" +
+
+            '<div class="tot">' +
+              "Total : " +
+              esc(o.total) +
+              ' DH <small>(livraison gratuite)</small>' +
+            "</div>" +
+
+            '<div class="acts">' +
+
+              '<select data-id="' +
+                Number(o.id) +
+                '" aria-label="Statut">' +
+
+                optionsHTML +
+
+              "</select>" +
+
+              whatsappHTML +
+
+              deleteHTML +
+
+            "</div>" +
+
+          "</div>"
+
+        );
+
+      }
+    ).join("");
+
+  }
+
+  /* =====================================
+     UPDATE STATUS
+  ===================================== */
+
+  $("list").addEventListener(
+    "change",
+    async function (e) {
+
+      var select = e.target.closest(
+        "select[data-id]"
+      );
+
+      if (!select) return;
+
+      select.disabled = true;
+
+      setMessage("aerr", "");
+
+      try {
+
+        await adminRequest(
+          "orders.update",
+          {
+            id: Number(select.dataset.id),
+            status: select.value
+          }
+        );
+
+        await loadOrders();
+
+      } catch (error) {
+
+        setMessage(
+          "aerr",
+          error.message || "Modification impossible."
+        );
+
+        select.disabled = false;
+
+      }
+
+    }
+  );
+
+  /* =====================================
+     DELETE CANCELLED ORDER
+  ===================================== */
+
+  $("list").addEventListener(
+    "click",
+    async function (e) {
+
+      var button = e.target.closest("[data-del]");
+
+      if (!button) return;
+
+      if (
+        !confirm(
+          "Supprimer définitivement cette commande annulée ?"
+        )
+      ) {
+        return;
+      }
+
+      button.disabled = true;
+
+      setMessage("aerr", "");
+
+      try {
+
+        await adminRequest(
+          "orders.delete",
+          {
+            id: Number(button.dataset.del)
+          }
+        );
+
+        await loadOrders();
+
+      } catch (error) {
+
+        setMessage(
+          "aerr",
+          error.message || "Suppression impossible."
+        );
+
+        button.disabled = false;
+
+      }
+
+    }
+  );
+
+  /* =====================================
+     CONNECT YOUCAN
+  ===================================== */
+
+  $("connectYouCan").addEventListener(
+    "click",
+    async function () {
+
+      var button = $("connectYouCan");
+
+      button.disabled = true;
+
+      setMessage(
+        "ycStatus",
+        "Préparation de la connexion à YouCan..."
+      );
+
+      try {
+
+        var result = await adminRequest(
+          "youcan.start"
+        );
+
+        if (!result.authorization_url) {
+
+          throw new Error(
+            "URL d'autorisation introuvable."
+          );
+
+        }
+
+        var destination = new URL(
+          result.authorization_url
+        );
+
+        if (
+          destination.origin !==
+          "https://seller-area.youcan.shop"
+        ) {
+
+          throw new Error(
+            "Adresse YouCan non reconnue."
+          );
+
+        }
+
+        window.location.assign(
+          destination.href
+        );
+
+      } catch (error) {
+
+        setMessage(
+          "ycStatus",
+          error.message || "Connexion YouCan impossible."
+        );
+
+        button.disabled = false;
+
+      }
+
+    }
+  );
+
+  /* =====================================
+     START
+  ===================================== */
+
+  showApp();
+
+  /* Refresh orders every 60 seconds */
+  window.setInterval(
+    function () {
+
+      if (tok && !$("app").hidden) {
+        loadOrders();
+      }
+
+    },
+    60000
+  );
+
 })();
 </script>
+
 </body>
 </html>
