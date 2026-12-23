@@ -442,12 +442,65 @@ var CONFIG = {
 
   /* ---------- Save order to Supabase ---------- */
 
-  function saveOrder(o) {
-    if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
-      return Promise.reject(
-        new Error("Configuration Supabase manquante.")
+ 
+function saveOrder(o) {
+  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
+    return Promise.reject(
+      new Error("Configuration Supabase manquante.")
+    );
+  }
+
+  var ctl = new AbortController();
+
+  var timeout = setTimeout(function () {
+    ctl.abort();
+  }, 10000);
+
+  return fetch(CONFIG.supabaseUrl + "/rest/v1/orders", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": CONFIG.supabaseKey,
+      "Prefer": "return=minimal"
+    },
+    body: JSON.stringify(o),
+    signal: ctl.signal
+  })
+  .then(async function (res) {
+    var responseText = await res.text();
+
+    if (!res.ok) {
+      var detail = responseText;
+
+      try {
+        var data = JSON.parse(responseText);
+        detail =
+          (data.code ? data.code + ": " : "") +
+          (data.message || responseText) +
+          (data.hint ? " — " + data.hint : "");
+      } catch (e) {}
+
+      console.error("Supabase error:", res.status, detail);
+
+      throw new Error(
+        "Supabase (" + res.status + "): " + detail
       );
     }
+
+    return true;
+  })
+  .catch(function (error) {
+    if (error.name === "AbortError") {
+      throw new Error("Délai dépassé. Réessayez.");
+    }
+
+    throw error;
+  })
+  .finally(function () {
+    clearTimeout(timeout);
+  });
+}
+
 
     var ctl = new AbortController();
 
