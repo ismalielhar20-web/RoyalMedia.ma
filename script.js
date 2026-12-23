@@ -689,8 +689,10 @@ var CONFIG = {
           var modalShown = showOrderModal({
             icon: "!",
             title: "Enregistrement non confirmé",
+            
             message:
-              "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",
+  "Échec de l'enregistrement. Détail technique : " +
+  String(error && error.message ? error.message : error).slice(0, 350),
             primaryText: "Envoyer via WhatsApp",
             secondaryText: "Réessayer",
 
