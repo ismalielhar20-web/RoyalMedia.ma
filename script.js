@@ -732,9 +732,9 @@ var CONFIG = {
             icon: "!",
 
             title: "Enregistrement non confirmé",
-
-            message:
-              "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",
+message:
+            "Échec de l'enregistrement.\n\nDétail technique : " +
+String(error && error.message ? error.message : error).slice(0, 500)
 
             primaryText: "Envoyer via WhatsApp",
 
