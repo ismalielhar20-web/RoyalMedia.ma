@@ -162,34 +162,24 @@ var CONFIG = {
 
   document.body.insertAdjacentHTML(
     "beforeend",
-
     '<div id="cartOverlay" hidden></div>' +
-
     '<aside id="cartPanel" hidden aria-label="Panier">' +
-
       '<div class="cp-head">' +
         "<strong>Mon panier</strong>" +
         '<button type="button" id="cartClose" class="x" ' +
         'aria-label="Fermer">✕</button>' +
       "</div>" +
-
       '<div class="cp-items" id="cpItems"></div>' +
-
       '<div class="cp-foot">' +
         '<p class="ship">🚚 Livraison gratuite</p>' +
-
         '<div class="cp-total">' +
           "<span>Total</span>" +
           '<span id="cpTotal">0 DH</span>' +
         "</div>" +
-
         '<a class="btn" id="cpGo" href="' +
           esc(ROOT) + 'reservation.html">Commander</a>' +
-
       "</div>" +
-
     "</aside>" +
-
     '<div id="toast" hidden></div>'
   );
 
@@ -263,8 +253,6 @@ var CONFIG = {
       return;
     }
 
-    /* Add product */
-
     var add = t.closest(".add-btn");
 
     if (add) {
@@ -316,8 +304,6 @@ var CONFIG = {
       return;
     }
 
-    /* Increase or decrease quantity */
-
     var b = t.closest("[data-act]");
 
     if (b) {
@@ -340,8 +326,6 @@ var CONFIG = {
       return;
     }
 
-    /* Product thumbnails */
-
     var th = t.closest(".thumbs img");
 
     if (th) {
@@ -362,17 +346,12 @@ var CONFIG = {
       return;
     }
 
-    /* Cart panel */
-
     if (t.closest("#cartBtn")) {
       panel($("cartPanel").hidden);
       return;
     }
 
-    if (
-      t.closest("#cartClose") ||
-      t === $("cartOverlay")
-    ) {
+    if (t.closest("#cartClose") || t === $("cartOverlay")) {
       panel(false);
       return;
     }
@@ -418,7 +397,6 @@ var CONFIG = {
 
           msg.textContent = "Position détectée ✔";
         },
-
         function (err) {
           if (err.code === 1) {
             msg.textContent =
@@ -430,7 +408,6 @@ var CONFIG = {
             msg.textContent = "Délai dépassé. Réessayez.";
           }
         },
-
         {
           enableHighAccuracy: true,
           timeout: 15000,
@@ -457,13 +434,11 @@ var CONFIG = {
 
     return fetch(CONFIG.supabaseUrl + "/rest/v1/orders", {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
         "apikey": CONFIG.supabaseKey,
         "Prefer": "return=minimal"
       },
-
       body: JSON.stringify(o),
       signal: ctl.signal
     })
@@ -479,7 +454,6 @@ var CONFIG = {
               (data.code ? data.code + ": " : "") +
               (data.message || responseText) +
               (data.hint ? " — " + data.hint : "");
-
           } catch (e) {}
 
           console.error("Supabase error:", res.status, detail);
@@ -575,7 +549,6 @@ var CONFIG = {
           err.textContent =
             "Votre panier est vide. Ajoutez un produit avant de commander.";
         }
-
         return;
       }
 
@@ -587,21 +560,16 @@ var CONFIG = {
             err.textContent =
               "Remplissez tous les champs obligatoires.";
           }
-
           req[i].focus();
           return;
         }
       }
 
-      if (
-        !tel ||
-        tel.value.replace(/\D/g, "").length < 9
-      ) {
+      if (!tel || tel.value.replace(/\D/g, "").length < 9) {
         if (err) {
           err.textContent =
             "Le numéro de téléphone doit avoir au moins 9 chiffres.";
         }
-
         if (tel) tel.focus();
         return;
       }
@@ -645,16 +613,11 @@ var CONFIG = {
 
       var order = {
         name: (d.get("Nom") || "").toString().trim(),
-
         phone: (d.get("Téléphone") || "").toString().trim(),
-
         details: JSON.stringify({
           ville: (d.get("Ville") || "").toString().trim(),
-
           adresse: (d.get("Adresse") || "").toString().trim(),
-
           remarque: (d.get("Remarque") || "").toString().trim(),
-
           items: cart.map(function (i) {
             return {
               name: i.name,
@@ -663,7 +626,6 @@ var CONFIG = {
               price: i.price
             };
           }),
-
           total: total()
         })
       };
@@ -675,7 +637,7 @@ var CONFIG = {
         sendBtn.textContent = "Envoi en cours...";
       }
 
-      /* Save first, then show styled confirmation */
+      /* Save first, then show confirmation */
 
       saveOrder(order)
         .then(function () {
@@ -689,14 +651,10 @@ var CONFIG = {
 
           var modalShown = showOrderModal({
             icon: "✓",
-
             title: "Votre commande est enregistrée !",
-
             message:
               "Merci pour votre confiance. Votre commande a bien été enregistrée chez RoyalMedia.",
-
             primaryText: "Confirmer sur WhatsApp",
-
             secondaryText: "Continuer sur le site",
 
             onPrimary: function () {
@@ -716,7 +674,7 @@ var CONFIG = {
           if (!modalShown) {
             if (err) {
               err.textContent =
-                "Commande enregistrée. Ajoutez le HTML de confirmation dans reservation.html.";
+                "Commande enregistrée. La fenêtre de confirmation n'est pas installée dans reservation.html.";
             }
 
             if (sendBtn) {
@@ -730,15 +688,11 @@ var CONFIG = {
 
           var modalShown = showOrderModal({
             icon: "!",
-
             title: "Enregistrement non confirmé",
-message:
-  "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",})();
-String(error && error.message ? error.message : error).slice(0, 500)
-
+            message:
+              "Nous n'avons pas pu confirmer l'enregistrement de votre commande. Vous pouvez nous contacter sur WhatsApp pour continuer.",
             primaryText: "Envoyer via WhatsApp",
-
-            secondaryText: "Fermer",
+            secondaryText: "Réessayer",
 
             onPrimary: function () {
               window.location.href = wa(msg);
@@ -747,7 +701,7 @@ String(error && error.message ? error.message : error).slice(0, 500)
             onSecondary: function () {
               if (sendBtn) {
                 sendBtn.disabled = false;
-                sendBtn.textContent = "Réessayer";
+                sendBtn.textContent = "Commander";
               }
             }
           });
@@ -789,13 +743,8 @@ String(error && error.message ? error.message : error).slice(0, 500)
     navMenu.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
         navMenu.classList.remove("open");
-
         menuToggle.textContent = "☰";
-
-        menuToggle.setAttribute(
-          "aria-expanded",
-          "false"
-        );
+        menuToggle.setAttribute("aria-expanded", "false");
       });
     });
   }
